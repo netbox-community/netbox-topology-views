@@ -42,8 +42,8 @@
 {% endblock content %}
 
 {% block javascript %}
-<script type="text/javascript">
+<script type="text/javascript" nonce="{{ csp_nonce }}">
   const basePath = '{{ basepath }}';
 </script>
-<script src="{% static 'netbox_topology_views/js/images.js' %}" defer></script>
+<script src="{% static 'netbox_topology_views/js/images.js' %}" defer nonce="{{ csp_nonce }}"></script>
 {% endblock javascript %}

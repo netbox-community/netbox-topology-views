@@ -89,7 +89,7 @@
 
 {% block javascript %}
   {{ topology_data|json_script:"topology-data" }}
-  <script type="text/javascript">
+  <script type="text/javascript" nonce="{{ csp_nonce }}">
     const brokenImage = '{{ broken_image }}';
     const topologyData = JSON.parse(document.getElementById('topology-data').textContent);
     const basePath = '{{ basepath }}';
@@ -123,5 +123,5 @@
       return height;
     }
 </script>
-	<script src="{% static 'netbox_topology_views/js/app.js' %}" defer></script>
+	<script src="{% static 'netbox_topology_views/js/app.js' %}" defer nonce="{{ csp_nonce }}"></script>
 {% endblock javascript %}

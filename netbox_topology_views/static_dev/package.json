@@ -1,7 +1,7 @@
 {
   "private": true,
   "name": "netbox_topology_views",
-  "version": "5.0.3",
+  "version": "5.1.0-beta1",
   "scripts": {
     "bundle": "node bundle.js",
     "bundle:styles": "node bundle.js --styles",
@@ -18,7 +18,6 @@
     "esbuild": "^0.28.1",
     "esbuild-sass-plugin": "^3.3.1",
     "keycharm": "^0.4.0",
-    "timsort": "^0.3.0",
     "uuid": "^14.0.0"
   }
 }
