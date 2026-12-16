@@ -12,7 +12,7 @@ services:
     - netbox-postgres-data-16:/var/lib/postgresql/data
 
   redis:
-    image: redis:6-alpine
+    image: redis:8-alpine
     command:
     - sh
     - -c # this is to evaluate the $REDIS_PASSWORD from the env
@@ -24,7 +24,7 @@ services:
     ports:
     - "6379:6379"
   redis-cache:
-    image: redis:6-alpine
+    image: redis:8-alpine
     command:
     - sh
     - -c # this is to evaluate the $REDIS_PASSWORD from the env

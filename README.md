@@ -57,6 +57,7 @@ systemctl restart netbox
 
 | netbox version | netbox-topology-views version |
 | -------------- | ----------------------------- |
+| = 4.8.0-beta1  | = v5.1.0-beta1                |
 | = 4.7.X        | = v5.0.3                      |
 | = 4.5.X        | = v4.5.1                      |
 | = 4.4.X        | = v4.4.0                      |

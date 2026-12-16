@@ -6092,6 +6092,13 @@
         if (c === '"') {
           token += c;
           next();
+        } else if (c === "\\" && nextPreview() === "\\") {
+          token += c;
+          next();
+          token += c;
+        } else if (c === "\\" && nextPreview() === '"') {
+          token += '"';
+          next();
         } else if (c === "\\" && nextPreview() === "n") {
           token += "\n";
           next();
@@ -6629,6 +6636,12 @@
           label: String(dotNode.label || dotNode.id)
         };
         merge2(graphNode, convertAttr(dotNode.attr, NODE_ATTR_MAPPING));
+        if (typeof graphNode.label === "string") {
+          graphNode.label = graphNode.label.replace(
+            /\\(\\|N)/g,
+            (match, escaped) => escaped === "N" ? String(dotNode.id) : match
+          );
+        }
         if (graphNode.image) {
           graphNode.shape = "image";
         }
@@ -22330,6 +22343,7 @@
       this.animationSpeed = 1 / this.renderRefreshRate;
       this.animationEasingFunction = "easeInOutQuint";
       this.easingTime = 0;
+      this.isAnimating = false;
       this.sourceScale = 0;
       this.targetScale = 0;
       this.sourceTranslation = 0;
@@ -22537,7 +22551,7 @@
         this.lockedOnNodeId = options2.lockedOnNode;
         this.lockedOnNodeOffset = options2.offset;
       }
-      if (this.easingTime != 0) {
+      if (this.isAnimating) {
         this._transitionRedraw(true);
       }
       this.sourceScale = this.body.view.scale;
@@ -22569,6 +22583,7 @@
       } else {
         this.animationSpeed = 1 / (60 * options2.animation.duration * 1e-3) || 1 / 60;
         this.animationEasingFunction = options2.animation.easingFunction;
+        this.isAnimating = true;
         this.viewFunction = this._transitionRedraw.bind(this);
         this.body.emitter.on("initRedraw", this.viewFunction);
         this.body.emitter.emit("_startRendering");
@@ -22579,10 +22594,11 @@
      * @private
      */
     _lockedRedraw() {
-      const nodePosition = {
-        x: this.body.nodes[this.lockedOnNodeId].x,
-        y: this.body.nodes[this.lockedOnNodeId].y
-      };
+      const nodePosition = this.body.nodes[this.lockedOnNodeId];
+      if (nodePosition === void 0) {
+        this.releaseNode();
+        return;
+      }
       const viewCenter = this.canvas.DOMtoCanvas({
         x: 0.5 * this.canvas.frame.canvas.clientWidth,
         y: 0.5 * this.canvas.frame.canvas.clientHeight
@@ -22627,6 +22643,7 @@
       if (this.easingTime >= 1) {
         this.body.emitter.off("initRedraw", this.viewFunction);
         this.easingTime = 0;
+        this.isAnimating = false;
         if (this.lockedOnNodeId != void 0) {
           this.viewFunction = this._lockedRedraw.bind(this);
           this.body.emitter.on("initRedraw", this.viewFunction);
@@ -24568,8 +24585,8 @@ vis-util/esnext/esm/vis-util.mjs:
    *
    * utilitie collection for visjs
    *
-   * @version 6.0.2
-   * @date    2026-08-04T16:30:42.886Z
+   * @version 6.0.3
+   * @date    2026-10-25T07:23:27.729Z
    *
    * @copyright (c) 2011-2017 Almende B.V, http://almende.com
    * @copyright (c) 2017-2019 visjs contributors, https://github.com/visjs
@@ -24595,8 +24612,8 @@ vis-data/esnext/esm/vis-data.mjs:
    *
    * Manage unstructured data using DataSet. Add, update, and remove data, and listen for changes in the data.
    *
-   * @version 8.0.5
-   * @date    2026-08-06T17:35:20.924Z
+   * @version 8.0.6
+   * @date    2026-10-25T07:21:35.919Z
    *
    * @copyright (c) 2011-2017 Almende B.V, http://almende.com
    * @copyright (c) 2017-2019 visjs contributors, https://github.com/visjs
@@ -24622,8 +24639,8 @@ vis-network/esnext/esm/vis-network.mjs:
    *
    * A dynamic, browser-based visualization library.
    *
-   * @version 10.1.2
-   * @date    2026-08-19T16:52:18.397Z
+   * @version 10.1.7
+   * @date    2026-12-09T17:44:19.529Z
    *
    * @copyright (c) 2011-2017 Almende B.V, http://almende.com
    * @copyright (c) 2017-2019 visjs contributors, https://github.com/visjs
