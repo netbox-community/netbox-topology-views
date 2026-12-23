@@ -369,3 +369,7 @@ class IndividualOptions(NetBoxModel):
 
     def __str__(self):
         return f"{self.user}"
+
+    def get_absolute_url(self):
+        # The options have no page per object: each user edits their own on one page.
+        return reverse('plugins:netbox_topology_views:individualoptions')
