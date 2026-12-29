@@ -15,7 +15,8 @@ const noCache = ARGS.includes('--no-cache')
 async function bundleScripts() {
     const entryPoints = {
         app: 'js/home.js',
-        images: 'js/images.js'
+        images: 'js/images.js',
+        editor: 'js/editor.js'
     }
 
     try {
@@ -42,7 +43,8 @@ async function bundleStyles() {
     try {
         const entryPoints = {
             vendor: 'css/_external.scss',
-            app: 'css/app.scss'
+            app: 'css/app.scss',
+            editor: 'css/editor.scss'
         }
         const pluginOptions = { outputStyle: 'compressed' }
         // Allow cache disabling.

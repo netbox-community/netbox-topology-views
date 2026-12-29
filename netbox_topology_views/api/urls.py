@@ -1,6 +1,6 @@
 from netbox.api.routers import NetBoxRouter
 
-from netbox_topology_views.api import views
+from netbox_topology_views.api import views, topology_views
 
 router = NetBoxRouter()
 
@@ -12,5 +12,6 @@ router.register("coordinate", views.CoordinateViewSet)
 router.register("circuitcoordinate", views.CircuitCoordinateViewSet)
 router.register("powerpanelcoordinate", views.PowerPanelCoordinateViewSet)
 router.register("powerfeedcoordinate", views.PowerFeedCoordinateViewSet)
+router.register("topologies", topology_views.TopologyViewSet, "topology")
 
 urlpatterns = router.urls

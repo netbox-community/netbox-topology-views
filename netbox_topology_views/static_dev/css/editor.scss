@@ -1,0 +1,35 @@
+.topology-editor-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.topology-editor-network {
+    width: 100%;
+    height: calc(100vh - 260px);
+    min-height: 420px;
+    overflow: hidden;
+    background-color: var(--tblr-body-bg);
+    border: 1px solid var(--tblr-border-color);
+    border-radius: 6px;
+}
+
+.topology-editor-card {
+    border: 1px solid var(--tblr-border-color);
+    transition:
+        border-color 120ms ease,
+        box-shadow 120ms ease,
+        transform 120ms ease;
+}
+
+.topology-editor-card:hover {
+    border-color: var(--tblr-primary);
+    box-shadow: var(--tblr-box-shadow);
+    transform: translateY(-2px);
+}
+
+.topology-editor-card-icon {
+    font-size: 2rem;
+    color: var(--tblr-secondary);
+}

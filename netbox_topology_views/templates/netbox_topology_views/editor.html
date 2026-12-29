@@ -1,0 +1,140 @@
+{% extends 'generic/_base.html' %}
+{% load static %}
+
+{% block title %}Topology Editor{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{% static 'netbox_topology_views/css/editor.css' %}">
+{% endblock %}
+
+{% block controls %}
+{% if selected_topology %}
+<div class="d-flex flex-wrap align-items-center gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'plugins:netbox_topology_views:editor' %}">
+        <i class="mdi mdi-arrow-left"></i> All topologies
+    </a>
+    <span class="text-muted">{{ object_count }} objects</span>
+    {% if can_edit %}
+    <span id="topology-save-status" class="text-muted" role="status" aria-live="polite"></span>
+    {% endif %}
+    <div class="btn-group" role="group" aria-label="Topology view controls">
+        <button type="button" class="btn btn-outline-primary" id="topology-fit">
+            <i class="mdi mdi-fit-to-screen-outline"></i> Fit
+        </button>
+        <button type="button" class="btn btn-outline-primary" id="topology-zoom-in" aria-label="Zoom in">
+            <i class="mdi mdi-plus"></i>
+        </button>
+        <button type="button" class="btn btn-outline-primary" id="topology-zoom-out" aria-label="Zoom out">
+            <i class="mdi mdi-minus"></i>
+        </button>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if selected_topology %}
+<div class="topology-editor-heading mb-3">
+    <div>
+        <h1 class="h2 mb-1">{{ selected_topology.name }}</h1>
+        {% if selected_topology.description %}
+        <p class="text-muted mb-0">{{ selected_topology.description }}</p>
+        {% endif %}
+    </div>
+</div>
+
+{% if can_edit %}
+<div class="card mb-3 topology-editor-add-panel">
+    <div class="card-body">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <h2 class="h4 mb-0">Добавить объект</h2>
+            <span class="text-muted small">Поиск существующих объектов NetBox</span>
+        </div>
+        <div class="mb-2">
+            <label for="topology-object-type" class="form-label">Тип объекта</label>
+            <select class="form-select" id="topology-object-type">
+                <option value="device">Устройство</option>
+                <option value="rack">Стойка</option>
+                <option value="cluster">Кластер</option>
+                <option value="circuit">Канал связи</option>
+                <option value="power_panel">Электропанель</option>
+                <option value="power_feed">Линия питания</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <input
+                type="search"
+                class="form-control"
+                id="topology-object-search"
+                placeholder="Введите название или другие данные объекта"
+                autocomplete="off"
+                minlength="2"
+            >
+            <button class="btn btn-primary" type="button" id="topology-object-search-button">
+                <i class="mdi mdi-magnify"></i> Найти
+            </button>
+        </div>
+        <div id="topology-object-search-status" class="small text-muted mt-2" role="status" aria-live="polite"></div>
+        <div id="topology-object-search-results" class="list-group mt-2"></div>
+    </div>
+</div>
+{% endif %}
+
+<div id="topology-editor-network" class="topology-editor-network"
+     data-can-edit="{{ can_edit|yesno:'true,false' }}"
+     data-positions-url="{% url 'plugins-api:netbox_topology_views-api:topology-positions' pk=selected_topology.pk %}"
+     data-search-url="{% url 'plugins-api:netbox_topology_views-api:topology-available-objects' pk=selected_topology.pk %}"
+     data-add-url="{% url 'plugins-api:netbox_topology_views-api:topology-add-object' pk=selected_topology.pk %}"
+     role="application" aria-label="Interactive topology diagram"></div>
+
+{% if not topology_nodes %}
+<div class="alert alert-info mt-3">
+    This topology has no objects visible to your account yet.
+</div>
+{% endif %}
+
+{{ topology_nodes|json_script:"topology-editor-data" }}
+{% else %}
+<div class="topology-editor-heading mb-3">
+    <div>
+        <h1 class="h2 mb-1">Topology Editor</h1>
+        <p class="text-muted mb-0">Shared topology diagrams available to your account.</p>
+    </div>
+</div>
+
+{% if topology_list %}
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+    {% for item in topology_list %}
+    <div class="col">
+        <a class="card topology-editor-card h-100 text-reset text-decoration-none"
+           href="{% url 'plugins:netbox_topology_views:editor_detail' pk=item.object.pk %}">
+            <div class="card-body">
+                <div class="d-flex align-items-start justify-content-between gap-3">
+                    <div>
+                        <h2 class="h4 mb-2">{{ item.object.name }}</h2>
+                        {% if item.object.description %}
+                        <p class="text-muted mb-2">{{ item.object.description }}</p>
+                        {% endif %}
+                    </div>
+                    <i class="mdi mdi-sitemap topology-editor-card-icon"></i>
+                </div>
+                <span class="text-muted">{{ item.object_count }} objects visible</span>
+            </div>
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">
+    No topologies are available. A topology appears here when it contains at least one
+    NetBox object that your account is allowed to view.
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}
+
+{% block javascript %}
+{% if selected_topology %}
+<script src="{% static 'netbox_topology_views/js/editor.js' %}"></script>
+{% endif %}
+{% endblock %}
