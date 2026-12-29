@@ -18,6 +18,7 @@ from dcim.utils import decompile_path_node
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import PermissionRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.contenttypes.models import ContentType
 from django.db.models import Q, QuerySet, Count
 from django.http import Http404, HttpRequest, HttpResponseRedirect, QueryDict
@@ -76,6 +77,14 @@ from netbox_topology_views.utils import (
 )
 
 from netbox_topology_views.choices import NodeLabelItems
+
+from netbox_topology_views.api.topology_views import (
+    get_visible_topology_objects,
+    get_visible_topologies,
+)
+from netbox_topology_views.topology_registry import (
+    get_topology_object_type_for_content_type,
+)
 
 NODE_DEVICE_RELATIONS = (
     "device_type__manufacturer",
@@ -1180,5 +1189,79 @@ class TopologyIndividualOptionsView(PermissionRequiredMixin, View):
             {
                 "form": form,
                 "object": queryset,
+            },
+        )
+
+
+class TopologyEditorView(LoginRequiredMixin, View):
+    """
+    Read-only first version of the independent topology editor page.
+    Object visibility is shared with the read-only topology API.
+    """
+
+    template_name = "netbox_topology_views/editor.html"
+
+    def get(self, request, pk=None):
+        topologies = get_visible_topologies(request.user)
+        visible_placements = (
+            get_visible_topology_objects(request.user)
+            .select_related("topology", "content_type")
+        )
+
+        if pk is None:
+            topology_list = [
+                {
+                    "object": topology,
+                    "object_count": visible_placements.filter(
+                        topology=topology
+                    ).count(),
+                }
+                for topology in topologies
+            ]
+            return render(
+                request,
+                self.template_name,
+                {
+                    "topology_list": topology_list,
+                    "selected_topology": None,
+                    "topology_nodes": [],
+                    "object_count": 0,
+                },
+            )
+
+        topology = get_object_or_404(topologies, pk=pk)
+        placements = (
+            visible_placements
+            .filter(topology=topology)
+            .order_by("id")
+        )
+
+        nodes = []
+        for placement in placements:
+            obj = placement.object
+            if obj is None:
+                continue
+
+            object_type = get_topology_object_type_for_content_type(
+                placement.content_type
+            )
+            nodes.append({
+                "id": placement.pk,
+                "label": str(obj),
+                "object_type": object_type.key if object_type else "unknown",
+                "url": obj.get_absolute_url(),
+                "x": placement.x,
+                "y": placement.y,
+            })
+
+        return render(
+            request,
+            self.template_name,
+            {
+                "topology_list": [],
+                "selected_topology": topology,
+                "topology_nodes": nodes,
+                "object_count": len(nodes),
+                "can_edit": request.user.is_superuser,
             },
         )

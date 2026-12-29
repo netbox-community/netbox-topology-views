@@ -81,6 +81,7 @@ menu = PluginMenu(
     groups=(
         ('TOPOLOGY', 
             (
+                PluginMenuItem(link="plugins:netbox_topology_views:editor", link_text="Topology Editor"),
                 PluginMenuItem(link="plugins:netbox_topology_views:home", link_text="Topology", permissions=["dcim.view_site", "dcim.view_device"]),
             ),
         ),

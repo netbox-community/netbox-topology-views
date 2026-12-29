@@ -369,3 +369,7 @@ class IndividualOptions(NetBoxModel):
 
     def __str__(self):
         return f"{self.user}"
+
+
+# New editor models
+from netbox_topology_views.topology_models import Topology, TopologyObject

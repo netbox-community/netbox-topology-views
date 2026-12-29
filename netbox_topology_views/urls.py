@@ -8,6 +8,8 @@ from . import models, views
 urlpatterns = (
     path("", RedirectView.as_view(url="topology/", permanent=True)),
     path("topology/", views.TopologyHomeView.as_view(), name="home"),
+    path("editor/", views.TopologyEditorView.as_view(), name="editor"),
+    path("editor/<int:pk>/", views.TopologyEditorView.as_view(), name="editor_detail"),
     path("images/", views.TopologyImagesView.as_view(), name="images"),
     path("individualoptions/", views.TopologyIndividualOptionsView.as_view(), name="individualoptions"),
 
